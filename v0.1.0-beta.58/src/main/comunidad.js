@@ -64,7 +64,9 @@ function remove(dir, id) {
 
 // Downloads and saves a free userscript. Returns the file's name, or null.
 // `getText(url)` returns the body of a 200 answer, or null.
-async function install(dir, id, pc, getText) {
+// `aprobados()` gives the signed list of approved scripts (src/main/comunidad-lista.js):
+// only code whose sha256 is in it for that id is saved (ronda 5, #11). No list = nothing.
+async function install(dir, id, pc, getText, aprobados = async () => null) {
   if (!validId(id)) return null;
   const url = `${RITE}/api/comunidad/item/${id}?instalar=1${validPc(pc) ? `&pc=${pc}` : ""}`;
   let item = null;
@@ -75,6 +77,15 @@ async function install(dir, id, pc, getText) {
   }
   const script = scriptOf(item, id);
   if (!script) return null;
+  const lista = await aprobados().catch(() => null);
+  if (!lista) {
+    console.warn("[RITE] Comunidad: sin la lista firmada de scripts aprobados; no se instala nada.");
+    return null;
+  }
+  if (!require("./comunidad-lista").aprobado(lista, id, script.code)) {
+    console.warn(`[RITE] Comunidad: el script ${id} no está aprobado con ese código; no se instala.`);
+    return null;
+  }
   remove(dir, id);
   try {
     fs.mkdirSync(dir, { recursive: true });

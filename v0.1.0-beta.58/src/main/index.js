@@ -47,6 +47,20 @@ if (LIGHT) {
   if (process.platform === "win32") app.setAppUserModelId(edition.LIGHT_APP_ID);
 }
 
+// Arranque de humo (src/main/humo.js): solo con RITE_HUMO, que pone publicar.js
+// al probar el cliente recién compilado. Carpetas propias y vacías, sin
+// actualizaciones; abre Kirka y el menú, anota los errores y se cierra.
+const humoCfg = require("./humo").config();
+if (humoCfg) {
+  const humo = require("./humo");
+  humo.preparar(app, humoCfg);
+  humo.vigilar(app, humoCfg, {
+    edicion: LIGHT ? "light" : "client",
+    esJuego: (url) => require("./navigation").isGameOrigin(url),
+    menuKey: () => require("./defaults").DEFAULT_SETTINGS.menuKey,
+  });
+}
+
 // "Reiniciar cliente" starts the new client as the old one exits: if the old
 // one still holds the lock for a moment, the new one waits for it instead of
 // quitting (which left the player with no client at all).
@@ -542,7 +556,8 @@ function start() {
       return false;
     };
     try {
-      registerReplayLinks(app, path);
+      // En la prueba de humo el exe de prueba no se queda con los enlaces rite://.
+      if (!humoCfg) registerReplayLinks(app, path);
     } catch (error) {
       console.log(`[RITE] rite:// links: ${error.message}`);
     }

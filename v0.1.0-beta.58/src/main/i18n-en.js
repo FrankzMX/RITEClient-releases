@@ -838,6 +838,7 @@
   "Cierra RITE Client y abre RITE Light con tu crosshair, texturas y scripts.": "Closes RITE Client and opens RITE Light with your crosshair, textures and scripts.",
   "Cierra RITE Client y abre RITE Rust.": "Closes RITE Client and opens RITE Rust.",
   "Abriendo RITE Rust…": "Opening RITE Rust…",
+  "RITE Rust no trae la firma de FRANKZ: no se abre. Avísale al staff de RITE.": "RITE Rust doesn't carry FRANKZ's signature, so it won't open. Let the RITE staff know.",
   "Jugar con RITE Client": "Play with RITE Client",
   "Abrir RITE Light": "Open RITE Light",
   "Abrir RITE Rust": "Open RITE Rust",

@@ -37,6 +37,16 @@
   var pintarHitKill = function () { return ctx.pintarHitKill(); };
   var refrescarMiraHK = function () { return ctx.refrescarMiraHK(); };
   var ponerCss = function () { return ctx.ponerCss(); };
+  // Quién subió y quién aprobó cada script, sacado de la lista firmada de rite.lat.
+  // Solo la dan los clientes que la revisan (ctx.firmas: promesa de { id: { subio, aprobo } }).
+  var FIRMAS = {};
+  function lineaFirma(id) {
+    var f = id && FIRMAS[id];
+    if (!f || !f.subio || !f.aprobo) return null;
+    var d = el("div", { class: "com-firma" });
+    d.textContent = tr("Subido por {s} · Aprobado por {a}", { s: f.subio, a: f.aprobo });
+    return d;
+  }
 
   // ---------- Comunidad: lo instalado ----------
   // Se guarda en el localStorage de Kirka: { id: { tipo, nombre, version, css | puesto + respaldo } }.
@@ -628,7 +638,7 @@
       if (f.gratis) botonesGratis(f, inst, bot);
       if (f.premium) botonesPrem(f, inst, bot);
       var it = f.premium || f.gratis;
-      t.append(v, el("div", { class: "com-info" }, [nom, desc, meta(f.cat, f.descargas, it.autor, esOficial(it)), lineaChoque(choquesCon(f.clave, "script", puestas, it), p || g)]), bot);
+      t.append(v, el("div", { class: "com-info" }, [nom, desc, meta(f.cat, f.descargas, it.autor, esOficial(it)), lineaFirma(f.gratis && f.gratis.id), lineaChoque(choquesCon(f.clave, "script", puestas, it), p || g)]), bot);
       return t;
     }
     function tarjetaItem(item, inst, puestas) {
@@ -671,7 +681,7 @@
       if (f.premium) ed.appendChild(col("prem", "Premium", f.premium, function (b) { botonesPrem(f, inst, b, cerrarDlg); }));
       var ch = lineaChoque(choquesCon(f.clave, "script", clavesPuestas(), it), premPuesta(f) || gratPuesta(f, inst));
       abrirDlg([el("button", { class: "x com-cerrar", text: "✕", title: "Cerrar (Esc)", onclick: cerrarDlg }),
-        el("div", { class: "com-ficha-cab" }, [img, el("div", { class: "com-ficha-cuerpo" }, [h, meta(f.cat, f.descargas, it.autor, esOficial(it)), d, ch])]), ed], true);
+        el("div", { class: "com-ficha-cab" }, [img, el("div", { class: "com-ficha-cuerpo" }, [h, meta(f.cat, f.descargas, it.autor, esOficial(it)), lineaFirma(f.gratis && f.gratis.id), d, ch])]), ed], true);
     }
 
     // ---- Barra de arriba: secciones y filtros ----
@@ -869,8 +879,12 @@
           return i;
         });
       }).catch(function () { return []; });
+      var firmas = typeof ctx.firmas === "function" ? Promise.resolve().then(ctx.firmas).catch(function () { return null; }) : Promise.resolve(null);
       fetch(RITE + "/api/comunidad/lista?cliente=" + CLIENTE).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-        return hk.then(function (extra) { d.items = (Array.isArray(d.items) ? d.items : []).concat(extra); return d; });
+        return hk.then(function (extra) { d.items = (Array.isArray(d.items) ? d.items : []).concat(extra); return firmas; }).then(function (f) {
+          FIRMAS = f && typeof f === "object" ? f : {};
+          return d;
+        });
       }).then(function (d) {
         items = Array.isArray(d.items) ? d.items : [];
         // Lo que no funciona en este cliente (lo marca el staff en rite.lat) no sale.
@@ -911,6 +925,7 @@
     "Por ahora los scripts Premium están en RITE Rust. En RITE Light puedes usar su versión gratis.": "For now, Premium scripts are in RITE Rust. In RITE Light you can use their free version.",
     "En RITE Light tienes gratis toda la Comunidad. Los scripts Premium de RITE, con todas sus opciones, están por ahora en RITE Rust.": "In RITE Light the whole Community is free. RITE's Premium scripts, with all their options, are in RITE Rust for now.",
     "Mira": "Crosshair", "Ajustes": "Kirka settings",
+    "Subido por {s} · Aprobado por {a}": "Uploaded by {s} · Approved by {a}",
     "Reinicia el cliente para que tus cambios surtan efecto.": "Restart the client for your changes to take effect.",
     "Reinicia el cliente para que «{n}» surta efecto.": "Restart the client for “{n}” to take effect.", "Reiniciar cliente": "Restart client",
     "Recarga Kirka para que «{n}» surta efecto.": "Reload Kirka for “{n}” to take effect.",
@@ -1021,6 +1036,7 @@
       ".com-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--tenue);font-size:11px}" +
       ".com-meta .cat{display:inline-flex;align-items:center;gap:5px;color:var(--c);font-weight:600}.com-meta .cat:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c)}.com-meta .of{color:#e39a5f;font-weight:600}" +
       ".com-choca{font-size:11px;font-weight:600;color:#ffb3aa;cursor:help}" +
+      ".com-firma{font-size:11px;color:var(--tenue)}" +
       ".com-paquete{font-size:11px;font-weight:600;color:var(--oro)}" +
       ".com-botones{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:11px 12px 12px;margin-top:auto}" +
       "button.com-b{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}" +

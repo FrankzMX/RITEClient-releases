@@ -494,7 +494,16 @@ function registerIpc({ getWindow, getHub = () => null, settings, paths, swapper,
       const answer = await require("electron").net.fetch(url, { cache: "no-store" });
       return answer.ok ? answer.text() : null;
     };
-    handle("comunidad:instalar", (id, pc) => comunidad.install(paths.scripts, id, pc, getText).catch(() => null));
+    // Only code in the list of approved scripts that rite.lat signs with the
+    // Community key (src/main/comunidad-lista.js).
+    const aprobados = () =>
+      require("./comunidad-lista").bajarAprobados({
+        fetch: (url, options) => require("electron").net.fetch(url, options),
+        publicKey: require("./modules-key").COMUNIDAD_PUBLIC_KEY,
+      });
+    handle("comunidad:instalar", (id, pc) => comunidad.install(paths.scripts, id, pc, getText, aprobados).catch(() => null));
+    // «Uploaded by X · Approved by Y», from the same signed list.
+    handle("comunidad:firmas", () => aprobados().then((mapa) => require("./comunidad-lista").firmasDe(mapa)).catch(() => ({})));
     handle("comunidad:quitar", (id) => comunidad.remove(paths.scripts, id).length);
     handle("comunidad:activar", (file, on) => comunidad.setEnabled(settings, file, Boolean(on)));
     handle("comunidad:abrir", (url) => {

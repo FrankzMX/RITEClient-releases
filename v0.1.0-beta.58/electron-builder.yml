@@ -16,12 +16,33 @@ extraResources:
     to: rite-pack
     filter: ["**/*.rite"]
 asar: true
+# Ronda 5 (#18): Electron fuses, flipped in the packaged exe before signing
+# (never in node_modules/electron, which the Panel and the .bat files use).
+# Nothing in src/ runs Electron as Node, passes --inspect or reads NODE_OPTIONS
+# (checked 9-dic-2026), so these are off. Cookie encryption stays as it is: it
+# migrates the cookies one way and an older version could no longer read them.
+# file:// keeps its privileges: the hub, Mis clips and the swapper maker load
+# their pages from file://.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
 # discord-rpc pulls in an optional native module (register-scheme) we never use.
 npmRebuild: false
 win:
   target:
     - target: nsis
       arch: [x64]
+  # Ronda 5 (#18): each update is checked before it installs: it must carry
+  # this signature (Get-AuthenticodeSignature, Valid, signer CN). It's the CN of
+  # the Certum certificate (the same one RITE Rust is signed with, checked on
+  # 9-dic-2026). electron-builder 26 already took it from the certificate for
+  # app-update.yml when signing; now it's written down, so a build without the
+  # certificate can't drop it. Only the CN: it survives renewing the certificate.
+  signtoolOptions:
+    publisherName: "Open Source Developer Frankz Xavier Garcia y Garcia"
   icon: src/assets/icon-client.png
   artifactName: "RITE-Client-Setup-${version}.${ext}"
 nsis:

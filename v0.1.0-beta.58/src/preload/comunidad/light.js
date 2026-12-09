@@ -75,6 +75,8 @@
     tr: tr, el: el,
     pintarMira: nada, pintarHitKill: nada, refrescarMiraHK: nada,
     ponerCss: function () { ponerCss(); },
+    // «Subido por X · Aprobado por Y», de la lista firmada de rite.lat.
+    firmas: function () { return puente.firmas ? puente.firmas() : null; },
   });
   EN = COM.EN;
   if (document.head) ponerCss();

@@ -322,6 +322,8 @@ function createMenu({ api, settings: initial, toast, scrims, scriptsOptions = nu
     if (e.target === backdrop) toggle(false);
   });
   root.append(backdrop);
+  // Si el menú está abierto o cerrado, a la vista (lo lee el arranque de humo, src/main/humo.js).
+  host.setAttribute("data-rite-menu", "cerrado");
   document.documentElement.append(host);
   // Lives in the page (scripts look it up by id) and shows inside the menu.
   if (scriptsOptions) {
@@ -1157,6 +1159,7 @@ function createMenu({ api, settings: initial, toast, scrims, scriptsOptions = nu
       document.exitPointerLock?.();
     } else showCredits(false);
     backdrop.hidden = !open;
+    host.setAttribute("data-rite-menu", open ? "abierto" : "cerrado");
   }
 
   window.addEventListener(

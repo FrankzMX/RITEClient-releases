@@ -33,7 +33,8 @@ module.exports = {
     ...base.win,
     icon: ICON,
     artifactName: "RITE-Light-Setup-${version}.${ext}",
-    ...(subject ? { signtoolOptions: { certificateSubjectName: subject, rfc3161TimeStampServer: timestamp, timeStampServer: timestamp } } : {}),
+    // publisherName stays (electron-builder.yml): Light checks the signature of its updates too.
+    signtoolOptions: { ...base.win.signtoolOptions, ...(subject ? { certificateSubjectName: subject, rfc3161TimeStampServer: timestamp, timeStampServer: timestamp } : {}) },
   },
   mac: { ...base.mac, icon: ICON, artifactName: "RITE-Light-${version}-${arch}.${ext}" },
   // Linux: an AppImage that updates itself (light-linux.yml). Chromium there
