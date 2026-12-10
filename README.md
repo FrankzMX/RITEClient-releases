@@ -14,4 +14,5 @@ npm start
 
 ## Versiones / Versions
 
+- [v0.1.0-beta.59](v0.1.0-beta.59/)
 - [v0.1.0-beta.58](v0.1.0-beta.58/)
